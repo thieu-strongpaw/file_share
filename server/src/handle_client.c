@@ -68,13 +68,24 @@ int handle_client(int client_fd){
 
 	// We want to keep the requested files only coming from allowed directories.
 	// For now, we will just prepend this file path 
-	#define FS_SHARE_D_PATH "~/Documents/fs_share_d/"
+	#define FS_SHARE_D_PATH "/home/thieu/Documents/fs_share_d/"
 
-	FILE *requested_file = fopen(file_name_buf, "rb");
+	char full_path[512];
+
+	int path_len = snprintf(full_path, sizeof(full_path), "%s%s", FS_SHARE_D_PATH, file_name_buf);
+
+	if (path_len < 0 || (size_t)path_len >= sizeof(full_path))
+		{
+			fprintf(stderr, "File path too long");
+			return -1;
+		}
+
+	FILE *requested_file = fopen(full_path, "rb");
 	if (requested_file == NULL)
 	{
 		perror("fopen");
 		return -1;
+		// goto: clean_up
 	}
 
 	struct stat requested_file_info;
@@ -83,6 +94,7 @@ int handle_client(int client_fd){
 	{
 		perror("fstat");
 		return -1;
+		// goto: clean_up
 	}
 
 	uint64_t requested_file_size = (uint64_t)requested_file_info.st_size;
@@ -109,6 +121,7 @@ int handle_client(int client_fd){
 		{
 		perror("send_all file content failed");
 		return -1;
+		// goto: clean_up
 		}	
 	}
 
@@ -116,13 +129,13 @@ int handle_client(int client_fd){
 	{
 		perror("fread");
 		return -1;
+		// goto: clean_up
 	}
 
 	printf("Sending complete\n");
 
 	// end handle_request()
-
-
+clean_up:
 	fclose(requested_file);
 	free(file_name_buf);
 
