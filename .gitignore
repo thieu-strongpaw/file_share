@@ -29,3 +29,6 @@
 fs_share
 fs_send
 fs_request
+
+# test environment
+testing/
