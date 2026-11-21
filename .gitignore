@@ -31,4 +31,4 @@ fs_send
 fs_request
 
 # test environment
-testing/
+test_file
