@@ -23,7 +23,7 @@ int fs_core_init(void)
 	hints.ai_flags = AI_PASSIVE; 
 		
 	int status;
-	if ((status = getaddrinfo(NULL, PORT, &hints, &addr)) != 0)
+	if ((status = getaddrinfo(getenv("FS_SHARE_HOST"), PORT, &hints, &addr)) != 0)
 	{
 		fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(status));
 			exit(1);

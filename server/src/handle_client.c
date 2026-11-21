@@ -67,12 +67,15 @@ int handle_client(int client_fd){
 	// handle_request() // Takes the file name, validates the file, send file.
 
 	// We want to keep the requested files only coming from allowed directories.
-	// For now, we will just prepend this file path 
-	#define FS_SHARE_D_PATH "/home/thieu/Documents/fs_share_d/"
+	const char *share_dir = getenv("FS_SHARE_DIR");
+	if (share_dir == NULL || *share_dir == '\0')
+	{
+		share_dir = "/home/thieu/Documents/fs_share_d";
+	}
 
 	char full_path[512];
 
-	int path_len = snprintf(full_path, sizeof(full_path), "%s%s", FS_SHARE_D_PATH, file_name_buf);
+	int path_len = snprintf(full_path, sizeof(full_path), "%s/%s", share_dir, file_name_buf);
 
 	if (path_len < 0 || (size_t)path_len >= sizeof(full_path))
 		{
