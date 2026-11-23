@@ -1,3 +1,5 @@
+// server/src/fs_core_init.c
+
 #include <stdio.h>
 #include <string.h>
 #include <netdb.h>
@@ -9,7 +11,7 @@
 
 #define PORT "49701"
 
-int fs_core_init()
+int fs_core_init(void)
 {
 	int server_fd = -1;
 	struct addrinfo *addr = NULL;
@@ -21,7 +23,7 @@ int fs_core_init()
 	hints.ai_flags = AI_PASSIVE; 
 		
 	int status;
-	if ((status = getaddrinfo(NULL, PORT, &hints, &addr)) != 0)
+	if ((status = getaddrinfo(getenv("FS_SHARE_HOST"), PORT, &hints, &addr)) != 0)
 	{
 		fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(status));
 			exit(1);
@@ -34,11 +36,12 @@ int fs_core_init()
 		exit(1); // could not bind to the server address. Crash program.
 	}
 
-	if (listen(server_fd, 1) == -1)
+	freeaddrinfo(addr);
+
+	if (listen(server_fd, 10) == -1)
 	{
 		perror("listen failed");
 		close(server_fd);
-		freeaddrinfo(addr);
 		exit(1);
 	}
 
