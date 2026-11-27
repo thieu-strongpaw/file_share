@@ -1,3 +1,20 @@
+
+///////////////////////////////////////////////////////////////////////////////////
+/// Function to initiaite the log environment
+/// Path path		: path to the desired log file
+/// return			: int. this should be the file 
+/// 							descriptor for desired log
+///
+/// Note				: This can be called more than 
+/// 							for additional logs (accounting log, error log, sys log, ect..
+///////////////////////////////////////////////////////////////////////////////////
+
+int init_logging(char *path);
+
+///////////////////////////////////////////////////////////////////////////////////
+/// defines levels of severity
+///////////////////////////////////////////////////////////////////////////////////
+
 typedef enum {
 	LOG_INFO, 
 	LOG_WARNING,
@@ -9,6 +26,7 @@ typedef enum {
 /// Level level: this is an enum defined above.
 /// char *msg  : pointer to a string that contains the log message.
 /// int fd     : file decriptor for the log file. Where this is being recorded.
+/// return		 : 0 for success; -1 for error.
 ///////////////////////////////////////////////////////////////////////////////////
 
 
