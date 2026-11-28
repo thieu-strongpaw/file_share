@@ -1,4 +1,5 @@
 
+
 ///////////////////////////////////////////////////////////////////////////////////
 /// Function to initiaite the log environment
 /// Path path		: path to the desired log file
@@ -30,4 +31,4 @@ typedef enum {
 ///////////////////////////////////////////////////////////////////////////////////
 
 
-int log_error(Log_Level log_level, char *msg, int fd);
+int logger(Log_Level log_level, char *msg, int fd);

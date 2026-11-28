@@ -32,3 +32,9 @@ fs_request
 
 # test environment
 test_file
+
+# log files
+log/*
+
+# placeholder
+!log/.gitkeep

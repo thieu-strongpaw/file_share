@@ -12,12 +12,19 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include "handle_client.h"
 #include "fs_core_init.h"
+#include "handle_client.h"
+#include "logger.h"
 
 
 int main(void)
 {
+
+	// initialize the logger
+	#define LOG_PATH "/home/thieu/file_share/log/"
+	int log_fd = init_logging(LOG_PATH);
+	int log_status = logger(LOG_INFO, "Logging initialized", log_fd);
+
 	int server_fd = fs_core_init(); // sets up address and starts listening.
 
 	if (server_fd == -1)
