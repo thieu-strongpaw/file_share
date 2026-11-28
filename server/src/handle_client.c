@@ -76,6 +76,7 @@ int handle_client(int client_fd){
 	char full_path[512];
 
 	int path_len = snprintf(full_path, sizeof(full_path), "%s/%s", share_dir, file_name_buf);
+	free(file_name_buf);
 
 	if (path_len < 0 || (size_t)path_len >= sizeof(full_path))
 		{
@@ -88,34 +89,26 @@ int handle_client(int client_fd){
 	{
 		perror("fopen");
 		return -1;
-		// goto: clean_up
 	}
 
+	int status = -1;
 	struct stat requested_file_info;
 
 	if (fstat(fileno(requested_file), &requested_file_info) == -1)
 	{
 		perror("fstat");
-		return -1;
-		// goto: clean_up
+		goto clean_up;
 	}
 
-	uint64_t requested_file_size = (uint64_t)requested_file_info.st_size;
-
-	printf("File size is: %" PRIu64 " bytes\n", requested_file_size);
+	uint64_t requested_file_size = htobe64((uint64_t)requested_file_info.st_size);
+	if (send_all(client_fd, &requested_file_size, sizeof requested_file_size, 0) == -1)
+	{
+		perror("send_all file size failed");
+		goto clean_up;
+	}
 
 	// Using a circular queue we read and send chuncks of the file.
 	unsigned char requested_file_buf[4096];
-	
-	printf("Sending file content...");
-	uint64_t requested_file_size_net = htobe64(requested_file_size);
-
-	if (send_all(client_fd, &requested_file_size_net, sizeof requested_file_size, 0) == -1)
-	{
-		perror("send_all file size failed");
-		return -1;
-	}
-
 
 	size_t bytes_read;
 	while ((bytes_read = fread(requested_file_buf, 1, sizeof requested_file_buf, requested_file)) > 0)
@@ -123,24 +116,21 @@ int handle_client(int client_fd){
 		if (send_all(client_fd, requested_file_buf, bytes_read, 0) == -1)
 		{
 		perror("send_all file content failed");
-		return -1;
-		// goto: clean_up
+		goto clean_up;
 		}	
 	}
 
 	if (ferror(requested_file))
 	{
 		perror("fread");
-		return -1;
-		// goto: clean_up
+		goto clean_up;
 	}
 
+	status = 1;
 	printf("Sending complete\n");
 
 	// end handle_request()
 clean_up:
 	fclose(requested_file);
-	free(file_name_buf);
-
-	return 1;
+	return status;
 }
