@@ -9,6 +9,8 @@
 #include "fs_core_init.h"
 #include "bind_addr.h"
 
+// This will come to bite me in the ass i'm sure. 
+// TODO: look into the best way to choose a port. I would wager there is safe way.
 #define PORT "49701"
 
 int fs_core_init(void)
