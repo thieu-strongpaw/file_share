@@ -38,7 +38,7 @@ int main(void)
 
 	printf("Waiting for connection...\n");
 
-	while(1)
+	for(;;)
 	{
 	int client_fd;
 
@@ -49,15 +49,25 @@ int main(void)
 		continue;
 	};
 
-	int handle_status = handle_client(client_fd);
-	if (handle_status == -1)
-	{
-		fprintf(stderr, "Client request failed\n");
-	}
+	pid_t p = fork();
 
-	close(client_fd);
-	}
+	if(p == 0){
+		// Chiled process
+		int handle_status = handle_client(client_fd);
+		if (handle_status == -1)
+		{
+			fprintf(stderr, "Client request failed\n");
+		}
 
+		close(client_fd);
+		//close the child process
+		_exit(0);
+		}
+	client_fd = -1;
+
+	}
 	close(server_fd);
+
+	return 0;
 
 }
