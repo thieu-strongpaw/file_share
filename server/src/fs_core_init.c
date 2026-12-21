@@ -1,4 +1,6 @@
 // server/src/fs_core_init.c
+// initiates the servers ports and address
+// returns the servers file discriptor.
 
 #include <stdio.h>
 #include <string.h>

@@ -2,19 +2,46 @@
 
 #include <arpa/inet.h>
 #include <endian.h>
+#include <errno.h>
 #include <inttypes.h>
 #include <netdb.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include "fs_core_init.h"
 #include "handle_client.h"
 #include "logger.h"
+
+// Signal handler. runs when process exit.
+// Dont forget to save errno.
+ 
+static void handle_sigchld(int sig)
+{
+	int saved_errno = errno;
+
+	(void)sig; // casting this to void tells the compiler that we disregard it. 
+						 // The value we want is in SIGCHLD
+
+	while(waitpid(-1, NULL, WNOHANG) > 0)
+	{
+		// reap all terminated children
+		// Bit weird that the body of this
+		// loop is empty, the work is being 
+		// done by waitpid. signals can 
+		// 'pile up' while being exicted and 
+		// this should  make sure that happens
+	}
+
+	errno = saved_errno;
+
+}
 
 
 int main(void)
@@ -35,6 +62,23 @@ int main(void)
 	// Would it make sense to have a function that takes care of printing to the terminal?
 	// I think that there is an argumenet that having a central engine to drive the the UI
 	// could be usefull. 
+
+	// We need to register the signal handler to reap children process
+	
+	struct sigaction sa = {0}; // sigaction structs give the interface to add signals.
+
+	sa.sa_handler = handle_sigchld; // gives the sigaction struct our function
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = SA_RESTART | SA_NOCLDSTOP; // SA_RESTART lets accept() and other functions restart, SA_NOCLDSTOP prevents suspend and resume to notify SIGCHLD
+
+	if (sigaction(SIGCHLD, &sa, NULL) == -1)
+	{
+		perror("sigaction");
+		close(server_fd);
+		close(log_fd);
+		return EXIT_FAILURE;
+	}
+
 
 	printf("Waiting for connection...\n");
 
@@ -58,11 +102,16 @@ int main(void)
 		{
 			fprintf(stderr, "Client request failed\n");
 		}
+		// this cannot be the way to make these strings
+		// TODO: fix 
 
 		close(client_fd);
 		//close the child process
 		_exit(0);
 		}
+	char buf[128];
+	snprintf(buf, sizeof buf, "Client connected; Pid: %d", p);
+	log_status = logger(LOG_INFO, buf, log_fd);
 	client_fd = -1;
 
 	}

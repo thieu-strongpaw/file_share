@@ -59,6 +59,8 @@ int handle_client(int client_fd){
 		return -1;
 	}
 	
+	// TODO: There is a contract with the client. I need to explicitly 
+	// write this out.
 	file_name_buf[file_name_len] = '\0';
 	printf("File name reads: %s\n", file_name_buf);
 	
@@ -73,7 +75,7 @@ int handle_client(int client_fd){
 		share_dir = "/home/thieu/Documents/fs_share_d";
 	}
 
-	char full_path[512];
+	char full_path[512]; // where did I pull out 512?
 
 	int path_len = snprintf(full_path, sizeof(full_path), "%s/%s", share_dir, file_name_buf);
 	free(file_name_buf);
@@ -100,6 +102,7 @@ int handle_client(int client_fd){
 		goto clean_up;
 	}
 
+	// send the client the size of the file so they can make room.
 	uint64_t requested_file_size = htobe64((uint64_t)requested_file_info.st_size);
 	if (send_all(client_fd, &requested_file_size, sizeof requested_file_size, 0) == -1)
 	{
