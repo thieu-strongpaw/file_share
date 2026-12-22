@@ -34,8 +34,8 @@ static void handle_sigchld(int sig)
 		// reap all terminated children
 		// Bit weird that the body of this
 		// loop is empty, the work is being 
-		// done by waitpid. signals can 
-		// 'pile up' while being exicted and 
+		// done by waitpid. Terminated children can 
+		// 'pile up' while exiting and 
 		// this should  make sure that happens
 	}
 
@@ -95,24 +95,36 @@ int main(void)
 
 	pid_t p = fork();
 
+	if(p == -1){
+		int saved_errno = errno;
+		char buf[128];
+
+		snprintf(buf, sizeof buf, "fork failed: %s", strerror(saved_errno));
+
+		logger(LOG_ERROR, buf, log_fd);
+		close(client_fd);
+		continue;
+	}
+
 	if(p == 0){
+		logger(LOG_INFO, "Handling clinet request", log_fd);
 		// Chiled process
+		close(server_fd);
 		int handle_status = handle_client(client_fd);
 		if (handle_status == -1)
 		{
 			fprintf(stderr, "Client request failed\n");
 		}
-		// this cannot be the way to make these strings
-		// TODO: fix 
 
 		close(client_fd);
 		//close the child process
+		
 		_exit(0);
 		}
 	char buf[128];
 	snprintf(buf, sizeof buf, "Client connected; Pid: %d", p);
 	log_status = logger(LOG_INFO, buf, log_fd);
-	client_fd = -1;
+	close(client_fd);
 
 	}
 	close(server_fd);
