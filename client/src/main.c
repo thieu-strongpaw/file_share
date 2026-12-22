@@ -1,15 +1,16 @@
 // file_share client side 
 #include <arpa/inet.h>
+#include <endian.h>
+#include <inttypes.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/types.h>
-#include <stdint.h>
-#include <inttypes.h>
-#include <endian.h>
+#include <unistd.h>
 
 #include "recv_all.h"
 #include "send_all.h"
@@ -109,7 +110,7 @@ int main(int argc, char *argv[])
 	}
 
 	char file_buf[FILE_BUF_SIZE];
-	int bytes_received = 0;
+	uint64_t bytes_received = 0;
 
 	while (bytes_received < file_size)
 	{
@@ -130,12 +131,31 @@ int main(int argc, char *argv[])
 			break;
 		}
 
-		fwrite(file_buf, 1, n, output_file);
+		size_t bytes_written = fwrite(file_buf, 1, n, output_file);
+		if (bytes_written != (size_t)n){
+			perror("fwrite");
+			return EXIT_FAILURE;
+		}
+
 
 		bytes_received += n;
 		}
 
-	fclose(output_file);
+	// validate final bytes_received vs requested
+	if (bytes_received != file_size){
+		fprintf(stderr, "Incomplete file transfer\n");
+		fclose(output_file);
+		close(sock_fd);
+		return EXIT_FAILURE;
+	}
+
+
+	// validate that the file was writen to disk.
+	if (fclose(output_file) == EOF){
+		perror("fclose");
+		close(sock_fd);
+		return EXIT_FAILURE;
+	}
 
 	return 0;
 };
