@@ -1,23 +1,41 @@
-# file_share
-## Program to share files between nodes on my network.
+# Let's get servin'!
 
-This is a project to learn network basics and client/server architecture. Security will be the last part added to the system. I hope for the file server to be the launching point for further server development. 
+This is a project to learn network basics, system programming, and client/server architecture. Security will be the added to the system - but not like soon so be cool. I hope for the file server to be the launching point for further server development. In my head, we start with a file server then move on to http server. How bold can we get? Is a display server too far? I don't think so. I want to pry and poke at these server types and see what makes them tick, what pattererns move between them and what sets them apart.
 
-The two componenets of the system are fs_request and fs_server.
+## File Share
+File Share is the system of applications and services that facilitate the transfer of files from one _server_ to any _client_. 
 
-### Interface
+### Arcitecture
+Components
+- fs_share
+- fs_request
 
-Accessed from terminal.
+## fs_share
+This is the file server. Launching this in a directory will allow a client to request any files located here.
+It will try to send any file in that directory over the network so again, be cool about it.
 
-The server should be launched from the directory that you wish to server files from. It will try to send any file in that directory over the network, so be cool.
+#### Arguments and Flags
+There are no arguments or flags for the server.
 
-Example for the server:
+#### Interface
+Navigate to desired directory. 
+Launch with ./fs_share
 
-$>./fs_share
 
-Example for the client: 
+## fs_request
+This is the client. 
 
-$>./fs_request <target_file URL> <destination>
+#### Arguments and Flags
+It requests resources from the server at `<target_file URL>` and saves them to `<destination>`.
+- Launch with ./fs_request
+- first argument is the target file URL
+- Second argument is the destination name
+    - This will also dictate what the file is saved as.
+
+#### Interface
+Example
+`$ ./fs_request <target_file URL> <destination>`
+
 
 
 
